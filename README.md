@@ -1,7 +1,7 @@
 # Book API
 
 ## Project Overview
-(WRITE THIS: 3 to 5 sentences)
+My Book API is for people who love reading books. Without it, they can forget which books they have already read. With my API, they can add books and track their status, so they always know what they want to read, are reading, or have finished.
 
 ## Architecture Diagram
 ```
@@ -13,7 +13,11 @@ The client sends a request, the API server checks it, and the database saves or 
 ## Setup Instructions
 You need Python 3.14.
 
-1. Get the project and open its folder in a terminal.
+1. Download the project and open its folder:
+   ```
+   git clone https://github.com/jorgerikaarranguez-stack/book-api.git
+   cd book-api
+   ```
 2. Create and turn on a virtual environment (Mac/Linux):
    ```
    python3.14 -m venv venv
@@ -38,7 +42,10 @@ To run the tests: `python -m pytest`
 The full API contract is in `docs/openapi.json`, or at `/docs` while the API is running.
 
 ## API Design Choices
-(WRITE THIS: one sentence for each question)
+- **Version in the URL:** I put `/v1` in the URL so I can update the API later without breaking apps that already use it.
+- **Clear resource names:** I named the URL `books` instead of `getBooks` because the HTTP method, like GET or DELETE, already says the action.
+- **Status codes:** I return different status codes so users know what happened: 201 means the book was created, 400 means they sent bad data, and 404 means the book was not found.
+- **SQLite:** I chose SQLite because it is easy to set up. It saves everything in one file, so there is no database to install.
 
 ## Project Structure
 - `app/main.py`: starts the API and handles bad requests
