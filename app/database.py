@@ -1,7 +1,9 @@
+import os
 import sqlite3
 
-# The file where all the books are saved
-DATABASE_FILE = "books.db"
+# The file where all the books are saved.
+# Set the DATABASE_FILE environment variable to use a different one.
+DATABASE_FILE = os.getenv("DATABASE_FILE", "books.db")
 
 
 def get_connection():
@@ -18,12 +20,12 @@ def create_table():
     connection.execute(
         """
         CREATE TABLE IF NOT EXISTS books (
-                                             id INTEGER PRIMARY KEY AUTOINCREMENT,
-                                             title TEXT NOT NULL,
-                                             author TEXT NOT NULL,
-                                             genre TEXT,
-                                             status TEXT NOT NULL,
-                                             rating INTEGER
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            title TEXT NOT NULL,
+            author TEXT NOT NULL,
+            genre TEXT,
+            status TEXT NOT NULL,
+            rating INTEGER
         )
         """
     )

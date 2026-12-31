@@ -4,6 +4,8 @@ from fastapi.testclient import TestClient
 from app import database
 from app.main import app
 
+# Integration tests: these check the API, the rules and the database together
+
 client = TestClient(app)
 
 # A book we can reuse in every test
@@ -70,3 +72,9 @@ def test_missing_title_returns_400():
     response = client.post("/api/v1/books", json={"author": "Frank Herbert"})
     assert response.status_code == 400
     assert response.json() == {"detail": "title: Field required"}
+
+
+def test_health():
+    response = client.get("/health")
+    assert response.status_code == 200
+    assert response.json() == {"message": "ok"}

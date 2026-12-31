@@ -3,7 +3,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from app.books import router
-from app.database import create_table
+from app.database import create_table, get_connection
 from app.schemas import Message
 
 # Create the API
@@ -34,6 +34,16 @@ def handle_bad_request(request: Request, error: RequestValidationError):
 def home() -> Message:
     """Check that the API is running."""
     return Message(message="My Book API is running!")
+
+
+# The CI/CD pipeline uses this to check that the live API works
+@app.get("/health", tags=["Home"])
+def health() -> Message:
+    """Check that the API and its database are working."""
+    connection = get_connection()
+    connection.execute("SELECT 1 FROM books LIMIT 1")
+    connection.close()
+    return Message(message="ok")
 
 
 # FastAPI lists a 422 error on /docs by default. We return 400 instead, so remove it.
