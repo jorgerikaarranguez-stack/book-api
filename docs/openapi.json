@@ -258,14 +258,14 @@
         }
       }
     },
-    "/": {
+    "/health": {
       "get": {
         "tags": [
           "Home"
         ],
-        "summary": "Home",
-        "description": "Check that the API is running.",
-        "operationId": "home__get",
+        "summary": "Health",
+        "description": "Check that the API and its database are working.",
+        "operationId": "health_health_get",
         "responses": {
           "200": {
             "description": "Successful Response",

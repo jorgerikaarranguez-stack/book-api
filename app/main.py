@@ -1,6 +1,8 @@
+from pathlib import Path
+
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 
 from app.books import router
 from app.database import create_table, get_connection
@@ -29,11 +31,10 @@ def handle_bad_request(request: Request, error: RequestValidationError):
     return JSONResponse(status_code=400, content={"detail": f"{field}: {message}"})
 
 
-# When someone visits "/", send back this message
-@app.get("/", tags=["Home"])
-def home() -> Message:
-    """Check that the API is running."""
-    return Message(message="My Book API is running!")
+# When someone visits "/", show the home page
+@app.get("/", include_in_schema=False)
+def home() -> FileResponse:
+    return FileResponse(Path(__file__).parent / "home.html")
 
 
 # The CI/CD pipeline uses this to check that the live API works

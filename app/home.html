@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Book Collection</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=Bigshot+One&display=swap">
+<style>
+  /* Colors: change these to change the whole design */
+  :root {
+    color-scheme: light;
+    --page: #eadfc6;
+    --paper: #fffaf0;
+    --ink: #2b2230;
+    --soft-ink: #675a55;
+    --line: #cdbb97;
+    --night: #1d2a52;
+    --gold: #f3cf73;
+    --red: #b3302a;
+    --title: "Bigshot One", "Bodoni 72", Didot, Georgia, serif;
+    --text: Alegreya, "Iowan Old Style", Palatino, Georgia, serif;
+  }
+
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 18px/1.45 var(--text); }
+  .wide { max-width: 1140px; margin: 0 auto; padding: 0 24px; }
+
+  /* Night sky at the top */
+  .sky { position: relative; color: #fff6df; padding: 48px 0 210px; background: var(--night); }
+  .sky::before {
+    content: ""; position: absolute; top: 0; right: 0; width: max(330px, calc(50vw - 270px)); height: 250px;
+    background:
+      radial-gradient(circle at 20% 24%, #fff6df 0 1.5px, transparent 2px) 0 0 / 97px 113px,
+      radial-gradient(circle at 70% 70%, var(--gold) 0 2px, transparent 2.5px) 0 0 / 151px 127px;
+  }
+  .sky .wide { position: relative; }
+  .sky h1 { margin: 0; font: 400 clamp(44px, 8vw, 92px)/.98 var(--title); max-width: 9em; text-wrap: balance; }
+  .sky p { margin: 16px 0 0; font-size: 21px; max-width: 30em; }
+  .sky a { display: inline-block; margin-top: 8px; color: var(--gold); text-underline-offset: 4px; }
+  .sky .moon { position: absolute; right: 24px; top: -14px; width: 200px; height: 200px; }
+  .sky .fly { position: absolute; right: 236px; top: 96px; width: 74px; height: 74px; transform: rotate(18deg); }
+
+  /* Postcard with the form */
+  .postcard {
+    position: relative; margin-top: -166px; padding: 10px; box-shadow: 0 10px 30px rgb(30 20 50 / .28);
+    background: repeating-linear-gradient(-45deg, var(--red) 0 16px, var(--paper) 16px 32px, #35599b 32px 48px, var(--paper) 48px 64px);
+  }
+  .postcard-inside { background: var(--paper); display: grid; grid-template-columns: 1fr 304px; }
+  form { padding: 26px 30px 30px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px 18px; align-content: start; }
+  form h2 { grid-column: 1 / -1; margin: 0; font: 400 32px/1.1 var(--title); }
+  .full { grid-column: 1 / -1; }
+  .half { grid-column: span 3; }
+  label { display: grid; gap: 3px; font-size: 16px; color: var(--soft-ink); min-width: 0; }
+  input, select, button { font: inherit; font-size: 18px; color: var(--ink); min-height: 44px; border-radius: 0; }
+  form input, form select { width: 100%; padding: 0 2px; background-color: transparent; border: 0; border-bottom: 2px solid #a08c69; }
+  select {
+    -webkit-appearance: none; appearance: none; cursor: pointer;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%232b2230' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 8px center;
+  }
+  button { cursor: pointer; border: 0; background: none; padding: 0; }
+  .add { grid-column: 1 / -1; justify-self: start; margin-top: 6px; padding: 0 30px; background: var(--red); color: #fff; font-weight: 700; border-radius: 3px; }
+  .add:hover { background: #8f231e; }
+  :focus-visible { outline: 3px solid #35599b; outline-offset: 2px; }
+  .preview { border-left: 2px solid var(--line); margin: 24px 0; display: grid; place-items: center; }
+
+  /* Buttons that choose which books to show */
+  .filters { display: flex; flex-wrap: wrap; gap: 4px 26px; margin: 44px 0 26px; }
+  .filters button { font-size: 20px; color: var(--soft-ink); border-bottom: 3px solid transparent; }
+  .filters button[aria-pressed="true"] { color: var(--ink); font-weight: 700; border-bottom-color: var(--red); }
+  #message { margin: 0 0 20px; color: var(--red); font-size: 19px; }
+  #message:empty { margin: 0; }
+
+  /* Each book looks like a postage stamp */
+  #books { list-style: none; margin: 0; padding: 0 0 80px; display: grid; grid-template-columns: repeat(auto-fill, 240px); gap: 34px 36px; justify-content: space-between; }
+  #books li, .preview > div { filter: drop-shadow(0 3px 4px rgb(60 35 20 / .32)); }
+  #books li { transition: transform .2s; }
+  #books li:nth-child(3n + 1) { transform: rotate(-1.2deg); }
+  #books li:nth-child(3n) { transform: rotate(1deg); }
+  #books li:hover, #books li:focus-within { transform: none; }
+  .stamp {
+    width: 240px; height: 384px; padding: 8px; background: var(--paper);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, radial-gradient(circle 5px, transparent 96%, #000) -8px -8px / 16px 16px;
+    mask: linear-gradient(#000 0 0) content-box, radial-gradient(circle 5px, transparent 96%, #000) -8px -8px / 16px 16px;
+  }
+  .preview .stamp { height: 336px; background: #fff; }
+  .inside { height: 100%; padding: 8px; display: flex; flex-direction: column; }
+  .art { position: relative; height: 216px; flex: none; overflow: hidden; background: var(--back); color: var(--front, #2b2230); }
+  .art::after { content: ""; position: absolute; inset: 6px; border: 1.5px solid; opacity: .45; }
+  .art > svg { position: absolute; left: 24px; top: 22px; width: 160px; height: 160px; }
+  .genre { position: absolute; left: 14px; right: 14px; bottom: 10px; font-size: 16px; font-style: italic; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rating { position: absolute; left: 15px; top: 9px; font: 400 25px/1.2 var(--title); }
+  .art > svg.postmark { left: auto; right: 10px; top: 10px; width: 128px; height: 74px; transform: rotate(-10deg); }
+  .stamp h3 { margin: 8px 0 0; font-size: 21px; line-height: 1.12; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+  .author { margin: 2px 0 0; font-size: 16px; color: var(--soft-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .actions { margin-top: auto; display: flex; gap: 10px; }
+  .actions select { flex: 1; min-width: 0; min-height: 38px; padding: 0 6px; font-size: 16px; border: 1px solid var(--line); }
+  .actions button { min-height: 38px; font-size: 16px; color: var(--red); text-decoration: underline; text-underline-offset: 3px; }
+  #books .empty { grid-column: 1 / -1; font-size: 21px; color: var(--soft-ink); filter: none; transform: none; }
+
+  @media (max-width: 860px) {
+    .postcard-inside { grid-template-columns: 1fr; }
+    .preview { display: none; }
+    .sky .moon { width: 120px; height: 120px; opacity: .9; }
+    .sky .fly { display: none; }
+    #books { justify-content: center; }
+  }
+  @media (max-width: 560px) {
+    .sky::before { left: 0; right: 120px; width: auto; height: 96px; }
+    .wide { padding: 0 16px; }
+    .sky { padding-top: 108px; }
+    .sky .moon { top: -92px; right: 12px; width: 104px; height: 104px; }
+    form { grid-template-columns: 1fr 1fr; padding: 20px; }
+    .half { grid-column: 1 / -1; }
+    .genre-field { grid-column: 1 / -1; }
+  }
+  @media (prefers-reduced-motion: reduce) { #books li { transition: none; } }
+</style>
+</head>
+<body>
+
+<!-- The drawings used on the stamps -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="strawberry" viewBox="0 0 100 100">
+    <path d="M50 34c0-9 3-15 10-20" fill="none" stroke="#4d7040" stroke-width="4" stroke-linecap="round"/>
+    <path d="M50 93C27 80 15 60 19 45c4-13 19-15 31-8 12-7 27-5 31 8 4 15-8 35-31 48z" fill="#c5352c"/>
+    <path d="M28 50c-3 8 1 19 8 27" fill="none" stroke="#e8745f" stroke-width="4" stroke-linecap="round"/>
+    <g fill="#f9e2a0"><ellipse cx="42" cy="54" rx="1.8" ry="3"/><ellipse cx="58" cy="54" rx="1.8" ry="3"/><ellipse cx="70" cy="57" rx="1.8" ry="3"/><ellipse cx="50" cy="66" rx="1.8" ry="3"/><ellipse cx="63" cy="68" rx="1.8" ry="3"/><ellipse cx="43" cy="77" rx="1.8" ry="3"/><ellipse cx="55" cy="80" rx="1.8" ry="3"/></g>
+    <path d="M50 37c-8-11-21-11-29-5 5 8 14 10 21 9-3 4-4 8-3 13 6-2 10-6 11-12 1 6 5 10 11 12 1-5 0-9-3-13 7 1 16-1 21-9-8-6-21-6-29 5z" fill="#4d7040"/>
+  </symbol>
+  <symbol id="butterfly" viewBox="0 0 100 100">
+    <g id="wing">
+      <path d="M49 48C42 22 20 10 10 18c-8 8-2 32 14 37 9 2 19-1 25-7z" fill="#2b2230"/>
+      <path d="M46 45C39 27 22 17 14 22c-5 6 0 25 12 29 7 2 15-1 20-6z" fill="#e08a2e"/>
+      <path d="M49 51C36 51 20 58 21 73c1 13 14 17 21 8 5-7 7-18 7-30z" fill="#2b2230"/>
+      <path d="M46 55c-10 1-21 7-20 17 1 8 9 10 13 4 4-5 6-13 7-21z" fill="#f2b84b"/>
+      <path d="M44 44 20 28M44 45 20 42M43 58 30 72" stroke="#2b2230" stroke-width="2"/>
+      <g fill="#fff6df"><circle cx="13" cy="33" r="1.8"/><circle cx="16" cy="42" r="1.8"/><circle cx="25" cy="77" r="1.8"/><circle cx="33" cy="82" r="1.8"/></g>
+    </g>
+    <use href="#wing" transform="matrix(-1 0 0 1 100 0)"/>
+    <path d="M49 38C46 26 41 20 35 17M51 38c3-12 8-18 14-21" fill="none" stroke="#2b2230" stroke-width="1.8" stroke-linecap="round"/>
+    <ellipse cx="50" cy="56" rx="3.2" ry="20" fill="#5b3a29"/>
+  </symbol>
+  <symbol id="moon" viewBox="0 0 100 100">
+    <path d="M60 10a42 42 0 1 0 28 58A36 36 0 0 1 60 10z" fill="#f3cf73"/>
+    <path d="M38 24a34 34 0 0 0-8 50" fill="none" stroke="#fbe7b0" stroke-width="3" stroke-linecap="round"/>
+    <g fill="#e0b24f"><circle cx="38" cy="44" r="4"/><circle cx="46" cy="70" r="5"/><circle cx="31" cy="60" r="2.5"/><circle cx="62" cy="80" r="3"/></g>
+    <g fill="#fff6df"><path d="m76 22 2.4 7.6L86 32l-7.6 2.4L76 42l-2.4-7.6L66 32l7.6-2.4z"/><path d="m88 48 1.4 4.6L94 54l-4.6 1.4L88 60l-1.4-4.6L82 54l4.6-1.4z"/><path d="m67 48 1.2 3.8L72 53l-3.8 1.2L67 58l-1.2-3.8L62 53l3.8-1.2z"/></g>
+  </symbol>
+  <symbol id="orange" viewBox="0 0 100 100">
+    <path d="M44 24C46 10 62 6 76 12 70 26 56 30 44 24z" fill="#4d7040"/><path d="M44 24c10-3 20-7 28-10" stroke="#8fae6d" stroke-width="1.8" fill="none"/>
+    <circle cx="40" cy="52" r="30" fill="#e58128"/><path d="M19 44c3-9 9-14 17-15" fill="none" stroke="#f6b56a" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="66" cy="66" r="25" fill="#d2691a"/><circle cx="66" cy="66" r="22" fill="#fdeec6"/><circle cx="66" cy="66" r="18.5" fill="#f2a03c"/>
+    <path d="M66 47v38M47 66h38M52.500 52.500l27 27M79.500 52.500l-27 27" stroke="#fdeec6" stroke-width="2.600"/>
+  </symbol>
+  <symbol id="mushroom" viewBox="0 0 100 100">
+    <path d="M40 52h18l5 36c-7 5-21 5-28 0z" fill="#fff3d9"/><path d="M52 58l3 30" stroke="#dcc7a0" stroke-width="3" stroke-linecap="round"/>
+    <path d="M12 54C12 28 31 12 49 12s37 16 37 42c-11 7-63 7-74 0z" fill="#b8322a"/><path d="M12 54c11 7 63 7 74 0-2 6-16 9-37 9s-35-3-37-9z" fill="#ecd3a6"/>
+    <g fill="#fff3d9"><ellipse cx="48" cy="25" rx="8" ry="6"/><ellipse cx="29" cy="39" rx="6" ry="7"/><ellipse cx="67" cy="38" rx="7" ry="6"/><ellipse cx="48" cy="46" rx="5" ry="4"/></g>
+    <path d="M76 74h8l2 15H74z" fill="#fff3d9"/><path d="M66 76c0-10 7-15 14-15s14 5 14 15c-6 3-22 3-28 0z" fill="#d9822b"/>
+    <path d="M10 92c2-9 1-13-2-18M17 92c0-10 3-15 7-19M24 92c1-6 4-9 8-11M92 92c0-6 2-9 5-11" fill="none" stroke="#4d7040" stroke-width="3" stroke-linecap="round"/><path d="M4 92h92" stroke="#4d7040" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="tulip" viewBox="0 0 100 100">
+    <path d="M50 52c1 14 0 28-2 44" fill="none" stroke="#4d7040" stroke-width="4.500" stroke-linecap="round"/>
+    <path d="M48 94C30 88 20 70 21 52c15 8 26 22 27 42z" fill="#5d8049"/><path d="M49 94c14-5 27-18 30-36-15 5-27 17-30 36z" fill="#4d7040"/>
+    <path d="M28 10c8 3 13 8 15 14L50 6l7 18c2-6 7-11 15-14 5 24-3 46-22 46S23 34 28 10z" fill="#a92e55"/>
+    <path d="M50 6c-9 14-12 34 0 50 12-16 9-36 0-50z" fill="#d4557a"/><path d="M50 20c-2 8-2 16 0 24" fill="none" stroke="#f2a0b4" stroke-width="2.500" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="finished" viewBox="0 0 128 74">
+    <circle cx="91" cy="37" r="33" fill="var(--back)" opacity=".86"/>
+    <g fill="none" stroke="currentColor" stroke-width="2"><circle cx="91" cy="37" r="33"/><circle cx="91" cy="37" r="28" stroke-width="1"/>
+    <path d="M2 21c7-6 13-6 20 0s13 6 20 0 9-5 14-3M2 32c7-6 13-6 20 0s13 6 20 0 9-5 14-3M2 43c7-6 13-6 20 0s13 6 20 0 9-5 14-3M2 54c7-6 13-6 20 0s13 6 20 0 9-5 14-3"/></g>
+    <text x="91" y="42" text-anchor="middle" font-size="14.500" font-weight="700" fill="currentColor">Finished</text>
+  </symbol>
+</svg>
+
+<div class="sky">
+  <header class="wide">
+    <h1>My Book Collection</h1>
+    <p>Keep track of what you want to read, are reading, and have finished.<br><a href="/docs">API documentation</a></p>
+    <svg class="moon" aria-hidden="true"><use href="#moon"/></svg>
+    <svg class="fly" aria-hidden="true"><use href="#butterfly"/></svg>
+  </header>
+</div>
+
+<main class="wide">
+  <div class="postcard"><div class="postcard-inside">
+    <form id="add-form">
+      <h2>Add a book</h2>
+      <label class="full">Title <input name="title" required autocomplete="off"></label>
+      <label class="half">Author <input name="author" required autocomplete="off"></label>
+      <label class="genre-field">Genre <input name="genre" autocomplete="off"></label>
+      <label>Status
+        <select name="status">
+          <option value="to_read">To read</option>
+          <option value="reading">Reading</option>
+          <option value="finished">Finished</option>
+        </select>
+      </label>
+      <label>Rating
+        <select name="rating">
+          <option value="">None</option>
+          <option value="1">1 star</option><option value="2">2 stars</option><option value="3">3 stars</option><option value="4">4 stars</option><option value="5">5 stars</option>
+        </select>
+      </label>
+      <button class="add">Add book</button>
+    </form>
+    <div class="preview" id="preview" aria-hidden="true"></div>
+  </div></div>
+
+  <div class="filters" id="filters"></div>
+  <p id="message" role="status">Loading your books…</p>
+  <ul id="books"></ul>
+</main>
+
+<script>
+  const API = "/api/v1/books";
+  const STATUS = { to_read: "To read", reading: "Reading", finished: "Finished" };
+  // Each drawing has its own background color
+  const DRAWINGS = [
+    ["strawberry", "#f3dcae"], ["butterfly", "#b9d5cf"], ["moon", "#2a3b70", "#fff6df"],
+    ["orange", "#a8cadb"], ["mushroom", "#d9dfae"], ["tulip", "#f3c9b5"],
+  ];
+  let books = [];
+  let filter = "all";
+
+  const form = document.getElementById("add-form");
+  const message = document.getElementById("message");
+  const list = document.getElementById("books");
+
+  // Send a request to the API and return its answer
+  async function callApi(path, method = "GET", book) {
+    const response = await fetch(API + path, {
+      method,
+      headers: { "Content-Type": "application/json" },
+      body: book && JSON.stringify(book),
+    });
+    const answer = await response.json();
+    if (!response.ok) throw new Error(answer.detail);
+    return answer;
+  }
+
+  // Do something, then show the newest list of books
+  async function update(action) {
+    try {
+      await action();
+      books = await callApi("");
+      message.textContent = "";
+      show();
+      return true;
+    } catch (error) {
+      message.textContent = "That didn't work. " + error.message;
+      show();
+      return false;
+    }
+  }
+
+  // Make a page element. Using textContent keeps the page safe from bad input.
+  function make(tag, className, text) {
+    const element = document.createElement(tag);
+    element.className = className;
+    element.textContent = text ?? "";
+    return element;
+  }
+
+  function makeDrawing(name, className) {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+    use.setAttribute("href", "#" + name);
+    svg.setAttribute("aria-hidden", "true");
+    if (className) svg.setAttribute("class", className);
+    svg.append(use);
+    return svg;
+  }
+
+  function makeStamp(book) {
+    const stamp = make("div", "stamp");
+    const inside = make("div", "inside");
+    const art = make("div", "art");
+    const [drawing, back, front] = DRAWINGS[book.id % DRAWINGS.length];
+    art.style.setProperty("--back", back);
+    if (front) art.style.setProperty("--front", front);
+    art.append(makeDrawing(drawing));
+    if (book.rating) art.append(make("span", "rating", book.rating + "★"));
+    if (book.genre) art.append(make("span", "genre", book.genre));
+    if (book.status === "finished") art.append(makeDrawing("finished", "postmark"));
+    const title = make("h3", "", book.title);
+    title.title = book.title;
+    inside.append(art, title, make("p", "author", book.author));
+    stamp.append(inside);
+    return stamp;
+  }
+
+  function makeCard(book) {
+    const actions = make("div", "actions");
+    const status = make("select", "");
+    status.setAttribute("aria-label", "Status of " + book.title);
+    for (const value in STATUS) status.add(new Option(STATUS[value], value));
+    status.value = book.status;
+    status.onchange = () => update(() => callApi("/" + book.id, "PUT", { ...book, status: status.value }));
+    const remove = make("button", "", "Delete");
+    remove.setAttribute("aria-label", "Delete " + book.title);
+    remove.onclick = () => {
+      if (confirm(`Delete "${book.title}"?`)) update(() => callApi("/" + book.id, "DELETE"));
+    };
+    actions.append(status, remove);
+
+    const card = make("li", "");
+    const stamp = makeStamp(book);
+    stamp.firstChild.append(actions);
+    card.append(stamp);
+    return card;
+  }
+
+  function show() {
+    const choices = { all: "All", ...STATUS };
+    document.getElementById("filters").replaceChildren(...Object.keys(choices).map((key) => {
+      const count = books.filter((book) => key === "all" || book.status === key).length;
+      const button = make("button", "", `${choices[key]} (${count})`);
+      button.setAttribute("aria-pressed", key === filter);
+      button.onclick = () => { filter = key; show(); };
+      return button;
+    }));
+
+    const visible = books.filter((book) => filter === "all" || book.status === filter);
+    list.replaceChildren(...visible.map(makeCard));
+    if (!visible.length) {
+      list.append(make("li", "empty", books.length ? "No books here yet." : "No books yet. Write your first one on the postcard."));
+    }
+    showPreview();
+  }
+
+  // Read the postcard form
+  function readForm() {
+    const book = Object.fromEntries(new FormData(form));
+    book.genre = book.genre || null;
+    book.rating = book.rating ? Number(book.rating) : null;
+    return book;
+  }
+
+  // Show the stamp while you type
+  function showPreview() {
+    const book = readForm();
+    const holder = make("div", "");
+    const id = Math.max(0, ...books.map((saved) => saved.id)) + 1;
+    holder.append(makeStamp({ ...book, id, title: book.title || "Your book", author: book.author || "The author" }));
+    document.getElementById("preview").replaceChildren(holder);
+  }
+
+  form.oninput = showPreview;
+  form.onsubmit = async (event) => {
+    event.preventDefault();
+    if (await update(() => callApi("", "POST", readForm()))) {
+      form.reset();
+      showPreview();
+    }
+  };
+
+  showPreview();
+  update(() => {});
+</script>
+</body>
+</html>
