@@ -36,3 +36,34 @@ jobs:
           docker tag "$IMAGE:$GITHUB_SHA" "$IMAGE:latest"
           docker push "$IMAGE:$GITHUB_SHA"
           docker push "$IMAGE:latest"
+
+  deploy:
+    name: Deploy and check
+    # Only deploy from main, and only after the tests pass
+    needs: build-and-test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy the new image to Render
+        env:
+          DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          image=$(jq -rn --arg image "$IMAGE:$GITHUB_SHA" '$image | @uri')
+          curl --fail --silent --show-error --output /dev/null "$DEPLOY_HOOK&imgURL=$image"
+
+      # Wait up to about 10 minutes for the new version to answer
+      - name: Health check
+        env:
+          APP_URL: ${{ vars.RENDER_URL }}
+        run: |
+          for attempt in $(seq 1 60); do
+            result=$(curl --silent --max-time 10 --output /dev/null --write-out '%{http_code} %header{x-app-version}' "${APP_URL%/}/health" || true)
+            if [ "$result" = "200 $GITHUB_SHA" ]; then
+              echo "The new version is online and healthy."
+              exit 0
+            fi
+            echo "Attempt $attempt: not ready yet"
+            sleep 10
+          done
+          echo "The new version did not come online in time."
+          exit 1
